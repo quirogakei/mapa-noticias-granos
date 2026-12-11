@@ -1610,12 +1610,27 @@ var btnVer = chip('Filtros', 'ver', function () {
   setTimeout(function () { Plotly.Plots.resize(gd); }, 50);
 }, fTop);
 var chips = {};
+var infoGrupos = [];
 GRUPOS.forEach(function (g) {
   var fila = document.createElement('div'); fila.className = 'f-grupo';
-  var nom = document.createElement('span'); nom.className = 'f-nombre'; nom.textContent = g[0];
+  var nom = document.createElement('div'); nom.className = 'f-nombre';
+  nom.setAttribute('role', 'button'); nom.tabIndex = 0; nom.setAttribute('aria-expanded', 'true');
+  var nomT = document.createElement('span'); nomT.textContent = g[0]; nom.appendChild(nomT);
+  var nomC = document.createElement('span'); nomC.className = 'f-cnt'; nom.appendChild(nomC);
+  var alternar = function () {
+    var p = fila.classList.toggle('plegado');
+    nom.setAttribute('aria-expanded', p ? 'false' : 'true');
+  };
+  nom.addEventListener('click', alternar);
+  nom.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); alternar(); }
+  });
   var cont = document.createElement('div'); cont.className = 'f-chips';
+  var claves = [];
+  infoGrupos.push({ claves: claves, cnt: nomC });
   g[1].forEach(function (t) {
     var k = t[0];
+    claves.push(k);
     chips[k] = chip(t[1] + (cuenta[k] ? ' (' + cuenta[k] + ')' : ''), cuenta[k] ? '' : 'vacio', function () {
       if (sel[k]) { delete sel[k]; } else { sel[k] = true; }
       cambiar();
@@ -1632,6 +1647,11 @@ function rotuloVer() {
 function cambiar() {
   btnTodos.classList.toggle('on', !Object.keys(sel).length && !soloAl);
   Object.keys(chips).forEach(function (k) { chips[k].classList.toggle('on', !!sel[k]); });
+  infoGrupos.forEach(function (g) {
+    var n = g.claves.filter(function (k) { return sel[k]; }).length;
+    g.cnt.textContent = n || '';
+    g.cnt.classList.toggle('si', n > 0);
+  });
   btnAl.classList.toggle('on', soloAl);
   btnO.classList.toggle('on', !modoY);
   btnY.classList.toggle('on', modoY);
@@ -1784,7 +1804,15 @@ PAGINA = """<!DOCTYPE html>
   .f-modo-btns { display:flex; gap:4px; }
   .f-grupos { display:flex; flex-direction:column; gap:14px; }
   .f-grupo { display:block; }
-  .f-nombre { display:block; margin-bottom:5px; padding-bottom:3px; border-bottom:2px solid var(--costa); font-family:var(--fuente-t); font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--titulo); }
+  .f-nombre { display:flex; align-items:center; gap:6px; cursor:pointer; user-select:none; margin-bottom:5px; padding-bottom:3px; border-bottom:2px solid var(--costa); font-family:var(--fuente-t); font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--titulo); }
+  .f-nombre::after { content:'▾'; margin-left:auto; font-size:12px; color:var(--suave); }
+  .f-nombre:hover { color:#154a22; }
+  .f-nombre:focus-visible { outline:2px solid var(--marcador); outline-offset:2px; }
+  .f-grupo.plegado .f-nombre::after { content:'▸'; }
+  .f-grupo.plegado .f-chips { display:none; }
+  .f-grupo.plegado .f-nombre { margin-bottom:0; }
+  .f-cnt { display:none; min-width:16px; padding:0 5px; border-radius:999px; background:var(--titulo); color:#fff; font-family:var(--fuente); font-size:11px; letter-spacing:0; line-height:16px; text-align:center; }
+  .f-cnt.si { display:inline-block; }
   .f-modo-btns .chip { width:auto; flex:1 1 0; text-align:center; padding:4px 6px; }
   .f-chips { display:flex; flex-direction:column; gap:2px; }
   .f-chips .chip { width:100%; text-align:left; border-color:transparent; background:transparent; }
