@@ -1476,6 +1476,12 @@ var actual = null;
 var TOUCH = window.matchMedia('(hover: none)').matches;
 var MQ = window.matchMedia('(max-width: 800px) and (orientation: portrait)');
 var ESC = MQ.matches ? 0.62 : 1;
+function vistaInicial() {
+  try {
+    if (MQ.matches) Plotly.relayout(gd, {'geo.projection.scale': 1.35, 'geo.center.lon': 15});
+    else Plotly.relayout(gd, {'geo.projection.scale': 1, 'geo.center.lon': null, 'geo.center.lat': null});
+  } catch (e) {}
+}
 
 /* ---------- Tooltip con mini resumen ---------- */
 var tip = document.createElement('div'); tip.id = 'tip'; document.body.appendChild(tip);
@@ -1671,7 +1677,7 @@ gd.on('plotly_click', function (e) {
 actualizarHint();
 function ajustar() {
   var m = MQ.matches;
-  if (m !== eraMovil) { eraMovil = m; barra.classList.toggle('cerrado', m); rotuloVer(); }
+  if (m !== eraMovil) { eraMovil = m; barra.classList.toggle('cerrado', m); rotuloVer(); vistaInicial(); }
   var esc = m ? 0.62 : 1;
   if (esc !== ESC) { ESC = esc; aplicarFiltro(); }
   Plotly.relayout(gd, {'margin.l': m ? 4 : 10, 'margin.r': m ? 4 : 10, 'margin.t': m ? 4 : 10, 'margin.b': m ? 4 : 10});
@@ -1698,12 +1704,11 @@ function ajustar() {
   }
   boton('+', 'Acercar el mapa', function () { zoomar(1.6); });
   boton('\u2212', 'Alejar el mapa', function () { zoomar(1 / 1.6); });
-  boton('\u27F2', 'Restablecer el mapa', function () {
-    try { Plotly.relayout(gd, {'geo.projection.scale': 1, 'geo.center.lon': null, 'geo.center.lat': null}); } catch (e) {}
-  });
+  boton('\u27F2', 'Restablecer el mapa', vistaInicial);
   cont.appendChild(zb);
 })();
 ajustar();
+vistaInicial();
 setTimeout(ajustar, 150);
 window.addEventListener('resize', ajustar);
 """
@@ -1839,7 +1844,7 @@ PAGINA = """<!DOCTYPE html>
     #cab h1 { font-size:20px; }
     #cab p { font-size:11px; margin-top:3px; }
     #filtros { order:1; flex:0 0 auto; width:auto; padding:8px 12px; border-right:0; border-bottom:1px solid var(--borde); overflow-y:visible; }
-    #mapcont { order:2; flex:0 0 auto; height:62vw; min-height:200px; max-height:42vh; max-height:42dvh; }
+    #mapcont { order:2; flex:0 0 auto; height:80vw; min-height:240px; max-height:50vh; max-height:50dvh; }
     #panel { order:3; flex:1 1 0; width:auto; max-width:none; min-height:0; border-left:0; border-top:1px solid var(--borde); }
     .f-top { flex-direction:row; flex-wrap:wrap; gap:6px; margin-bottom:0; }
     .f-top .chip { width:auto; }
